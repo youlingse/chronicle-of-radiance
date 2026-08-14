@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>辉迹编年史 · Chronicle of Radiance</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-root">
+    <div id="stage">
+
+      <!-- ============ 标题界面 ============ -->
+      <div class="screen active" id="screen-title">
+        <img id="title-bg" src="assets/title.jpg" alt="">
+        <div id="title-veil"></div>
+        <div class="title-content">
+          <div class="title-sub">— 单机二次元回合制 RPG —</div>
+          <div class="title-main">辉迹编年史</div>
+          <div class="title-en">Chronicle of Radiance</div>
+          <div class="title-btns">
+            <button class="btn btn-primary" onclick="startGame()">▶ 进入游戏</button>
+            <button class="btn" onclick="resetSave()">重新开始</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ 主界面 ============ -->
+      <div class="screen" id="screen-home">
+        <div class="res-bar" id="res-bar"></div>
+        <div class="home-scroll">
+          <div class="home-top">
+            <div>
+              <div class="hero-title">辉迹编年史</div>
+              <div class="hero-sub">主线剧情 · 编队 · 召唤 · 养成</div>
+              <div class="account-panel">
+                <span id="account-xp-label">Lv.1</span>
+                <div class="account-xp" id="account-xp-bar"></div>
+              </div>
+            </div>
+          </div>
+          <div class="home-content">
+            <div class="home-banner" id="home-banner"></div>
+            <div class="home-stats" id="home-stats"></div>
+          </div>
+          <div class="home-news">
+            <h4>📢 公告</h4>
+            <ul>
+              <li>第一章「辉光初醒」全面开放，边境之地的英灵等待你的召唤</li>
+              <li>累计 14 章原创主线剧情（北欧 / 凯尔特 / 巴比伦 / 亚瑟传奇）</li>
+              <li>新增活动副本 · 讨伐战 · 自由任务等多种模式</li>
+              <li>图鉴模式已开启，可在角色页浏览全部 500 名英灵</li>
+            </ul>
+          </div>
+        </div>
+        <div class="home-modes">
+          <h4>🗺️ 冒险模式</h4>
+          <div class="mode-grid" id="mode-grid"></div>
+        </div>
+        <div class="home-menu">
+          <button class="btn" onclick="goGacha()">💎 召唤</button>
+          <button class="btn" onclick="goParty()">👥 编队</button>
+          <button class="btn" onclick="goUnits()">🎴 角色养成</button>
+          <button class="btn" onclick="resetSave()">⚙️ 重置</button>
+        </div>
+      </div>
+
+      <!-- ============ 主线关卡 ============ -->
+      <div class="screen" id="screen-story">
+        <div class="res-bar" id="res-bar-story"></div>
+        <button class="btn back-btn" onclick="goHome()">‹ 返回</button>
+        <div class="page-head">
+          <h1 id="mode-title">📖 主线剧情</h1>
+          <span class="sub" id="mode-desc">七章公共领域神话原创主线</span>
+        </div>
+        <div class="mode-tabs" id="mode-tabs"></div>
+        <div class="page-body" id="story-list"></div>
+      </div>
+
+      <!-- ============ 召唤 ============ -->
+      <div class="screen" id="screen-gacha">
+        <div class="res-bar" id="res-bar-gacha"></div>
+        <button class="btn back-btn" onclick="goHome()">‹ 返回</button>
+        <div class="page-head"><h1>召唤</h1><span class="sub">招募英灵，壮大你的队伍</span></div>
+        <div class="page-body">
+          <div class="gacha-banner">
+            <img src="assets/title.jpg" alt="">
+            <div class="veil"></div>
+            <div class="info">
+              <h2>星辉召唤 · 起始卡池</h2>
+              <p>SSR 3% · SR 17% · R 80%　｜　十连必得 SR 以上</p>
+            </div>
+          </div>
+          <div class="gacha-rates">
+            <span>SSR 3%</span><span>SR 17%</span><span>R 80%</span>
+            <span style="margin-left:auto" id="gacha-pity"></span>
+          </div>
+          <div class="gacha-actions">
+            <button class="btn btn-primary" onclick="doGacha(1)">召唤 1 次（💎300）</button>
+            <button class="btn" onclick="doGacha(10)">召唤 10 次（💎3000）</button>
+            <span class="pity-note">十连必得 SR+，90 抽必得 SSR</span>
+          </div>
+        </div>
+
+        <!-- 抽卡结果 -->
+        <div class="gacha-result" id="gacha-result">
+          <button class="btn gacha-skip" onclick="closeGachaResult()">确定 ✕</button>
+          <h2 id="gacha-result-count">召唤结果</h2>
+          <div class="gacha-cards" id="gacha-cards"></div>
+          <button class="btn btn-primary" onclick="closeGachaResult()">确定</button>
+        </div>
+      </div>
+
+      <!-- ============ 编队 ============ -->
+      <div class="screen" id="screen-party">
+        <div class="res-bar" id="res-bar-party"></div>
+        <button class="btn back-btn" onclick="goHome()">‹ 返回</button>
+        <div class="page-head"><h1>编队</h1><span class="sub">前 3 人为出战，后 3 人为后备 · 点击下方角色加入 · 点击槽位移除</span></div>
+        <div class="page-body">
+          <div class="party-grid" id="party-front"></div>
+          <div class="party-grid" style="margin-top:12px" id="party-back"></div>
+          <div class="party-roster" id="party-roster"></div>
+        </div>
+      </div>
+
+      <!-- ============ 角色养成 ============ -->
+      <div class="screen" id="screen-units">
+        <div class="res-bar" id="res-bar-units"></div>
+        <button class="btn back-btn" onclick="goHome()">‹ 返回</button>
+        <div class="page-head"><h1>角色养成</h1><span class="sub">提升等级、突破界限、强化宝具</span></div>
+        <div class="page-body">
+          <div class="filter-bar">
+            <button class="filter-btn active" data-mode="owned" onclick="setUnitView('owned')">已拥有</button>
+            <button class="filter-btn" data-mode="all" onclick="setUnitView('all')">图鉴（全部 500）</button>
+            <select id="filter-rarity" onchange="renderUnits()">
+              <option value="">全部稀有度</option>
+              <option value="SSR">SSR</option>
+              <option value="SR">SR</option>
+              <option value="R">R</option>
+            </select>
+            <select id="filter-element" onchange="renderUnits()">
+              <option value="">全部属性</option>
+              <option value="fire">火</option>
+              <option value="water">水</option>
+              <option value="wind">风</option>
+              <option value="earth">土</option>
+              <option value="light">光</option>
+              <option value="dark">暗</option>
+            </select>
+            <input id="filter-search" placeholder="搜索名字…" oninput="renderUnits()">
+            <span class="unit-count" id="unit-count"></span>
+          </div>
+          <div class="unit-grid" id="unit-grid"></div>
+          <div class="pagination" id="unit-pagination"></div>
+        </div>
+      </div>
+
+      <!-- ============ 战斗 ============ -->
+      <div class="screen" id="screen-battle">
+        <div class="battle-top" id="battle-enemies"></div>
+        <div class="battle-mid">
+          <div class="turn-banner" id="battle-turn"></div>
+        </div>
+        <div class="battle-bottom">
+          <div class="party-row" id="battle-party"></div>
+          <div class="card-row" id="battle-cards"></div>
+          <div class="battle-actions">
+            <div id="battle-skills" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"></div>
+            <button class="btn btn-primary" id="battle-attack" onclick="executeChain()">⚔️ 攻击</button>
+          </div>
+        </div>
+        <div class="battle-log" id="battle-log"></div>
+        <div class="fx-layer" id="fx-layer"></div>
+
+        <!-- 战斗结算 -->
+        <div class="battle-result" id="battle-result">
+          <div class="result-title" id="battle-result-title">战斗胜利</div>
+          <div class="reward-list" id="battle-reward"></div>
+          <button class="btn btn-primary" onclick="exitBattle()">返回主界面</button>
+        </div>
+      </div>
+
+      <!-- 角色详情弹窗 -->
+      <div class="modal-mask" id="unit-modal"></div>
+
+      <!-- toast -->
+      <div id="toast"></div>
+    </div>
+  </div>
+
+  <script src="portrait.js"></script>
+  <script src="ai_art.js"></script>
+  <script src="roster.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
